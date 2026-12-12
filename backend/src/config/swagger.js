@@ -17,6 +17,10 @@ SeatSync is a high-concurrency ticket booking engine designed to solve race cond
   },
   servers: [
     {
+      url: '/',
+      description: 'Current Server',
+    },
+    {
       url: 'http://localhost:5000',
       description: 'Local Development Server',
     },

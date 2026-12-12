@@ -10,6 +10,9 @@ const env = require('./config/env');
 
 const app = express();
 
+// Trust reverse proxy headers (required for express-rate-limit behind Render/Vercel)
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(
   helmet({
@@ -18,9 +21,13 @@ app.use(
 );
 
 // CORS configuration
+const allowedOrigins = env.CLIENT_URL
+  ? env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean)
+  : [];
+
 app.use(
   cors({
-    origin: env.CLIENT_URL || '*',
+    origin: env.CLIENT_URL === '*' || allowedOrigins.length === 0 ? true : allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
